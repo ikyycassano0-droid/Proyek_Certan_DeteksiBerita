@@ -1,0 +1,9 @@
+﻿node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+__pycache__/
+backend/__pycache__/
+*.safetensors
+*.bin
+*.zip
