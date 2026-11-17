@@ -20,13 +20,15 @@ import {
   Globe,
   RotateCw,
   RotateCcw,
-  User
+  User,
+  Image as ImageIcon
 } from "lucide-react";
 
 interface RealArticle {
   title: string;
   source: string;
   url: string;
+  imageUrl?: string;
 }
 
 interface TrustedSource {
@@ -241,7 +243,6 @@ function InteractivePipelineCard({
           : "z-10 cursor-grab"
       }`}
     >
-      {/* Wrapper untuk 3D Tilt saat hover & skala saat ditarik */}
       <div
         style={{
           transformStyle: "preserve-3d",
@@ -254,7 +255,6 @@ function InteractivePipelineCard({
         }}
         className="w-full h-full relative"
       >
-        {/* Inner Flipper untuk Putar Balik 180 Derajat */}
         <div
           style={{
             transformStyle: "preserve-3d",
@@ -263,7 +263,7 @@ function InteractivePipelineCard({
           }}
           className="w-full h-full relative"
         >
-          {/* ================= SISI DEPAN KARTU ================= */}
+          {/* SISI DEPAN KARTU */}
           <div
             style={{
               backfaceVisibility: "hidden",
@@ -284,7 +284,6 @@ function InteractivePipelineCard({
                   }`
             }`}
           >
-            {/* Spotlight glare halus mengikuti pointer */}
             <div
               className="pointer-events-none absolute inset-0 transition-opacity duration-300"
               style={{
@@ -295,7 +294,6 @@ function InteractivePipelineCard({
               }}
             />
 
-            {/* Garis aksen atas */}
             <div
               className={`absolute top-0 left-5 right-5 h-[1px] bg-gradient-to-r from-transparent ${
                 isDark ? "via-zinc-500/60" : "via-zinc-400/70"
@@ -347,7 +345,7 @@ function InteractivePipelineCard({
             </div>
           </div>
 
-          {/* ================= SISI BELAKANG KARTU ================= */}
+          {/* SISI BELAKANG KARTU */}
           <div
             style={{
               backfaceVisibility: "hidden",
@@ -360,7 +358,6 @@ function InteractivePipelineCard({
                 : "bg-zinc-50 border-zinc-400 shadow-lg"
             }`}
           >
-            {/* Header sisi belakang */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span
@@ -375,7 +372,6 @@ function InteractivePipelineCard({
                 <RotateCw className="w-3.5 h-3.5 opacity-60" />
               </div>
 
-              {/* Kotak Visualisasi Teknis per Tahap */}
               <div
                 className={`rounded-lg border p-2.5 font-mono text-[10px] space-y-1.5 ${
                   isDark
@@ -629,13 +625,11 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
           : "bg-gradient-to-b from-zinc-100 via-zinc-50 to-zinc-200/70 border-zinc-200"
       }`}
     >
-      {/* Latar Belakang Hutan Pinus & Bukit */}
       <svg
         viewBox="0 0 1200 140"
         preserveAspectRatio="xMidYMax slice"
         className="absolute inset-0 w-full h-full pointer-events-none"
       >
-        {/* Bulan / Matahari */}
         <circle
           cx={1040 - parallaxOffset * 0.4}
           cy={32}
@@ -649,14 +643,12 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
           className={isDark ? "fill-zinc-100/65" : "fill-zinc-500/40"}
         />
 
-        {/* Bukit Lapis Belakang */}
         <path
           d={`M-40 140 Q 220 82 480 112 T 960 95 T 1260 118 L 1260 140 Z`}
           transform={`translate(${-parallaxOffset * 0.25}, 0)`}
           className={isDark ? "fill-zinc-900" : "fill-zinc-200/80"}
         />
 
-        {/* Pepohonan Lapis Belakang */}
         <g
           transform={`translate(${-parallaxOffset * 0.45}, 0)`}
           className={isDark ? "fill-zinc-800/75" : "fill-zinc-300/80"}
@@ -674,14 +666,12 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
           })}
         </g>
 
-        {/* Bukit Lapis Depan */}
         <path
           d={`M-40 140 Q 300 105 640 120 T 1260 112 L 1260 140 Z`}
           transform={`translate(${-parallaxOffset * 0.6}, 0)`}
           className={isDark ? "fill-zinc-900/95" : "fill-zinc-200"}
         />
 
-        {/* Pepohonan Lapis Depan */}
         <g
           transform={`translate(${-parallaxOffset * 0.85}, 0)`}
           className={isDark ? "fill-zinc-800" : "fill-zinc-400/55"}
@@ -700,7 +690,6 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
           })}
         </g>
 
-        {/* Tanah Hutan */}
         <rect
           x="0"
           y="124"
@@ -709,7 +698,6 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
           className={isDark ? "fill-zinc-950" : "fill-zinc-300/90"}
         />
 
-        {/* Kunang-kunang / Partikel Hutan Halus */}
         <g className={isDark ? "fill-zinc-200/45" : "fill-zinc-600/25"}>
           <circle cx="190" cy="76" r="1.4" />
           <circle cx="420" cy="54" r="1.2" />
@@ -719,7 +707,6 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
         </g>
       </svg>
 
-      {/* Cahaya Pemandu Kursor di Hutan */}
       {cursorInfo.active && (
         <div
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200"
@@ -741,7 +728,6 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
         </div>
       )}
 
-      {/* Karakter Rusa Berjalan */}
       <div
         className="pointer-events-none absolute bottom-[12px] -translate-x-1/2"
         style={{
@@ -755,7 +741,6 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
             transform: `scaleX(${deerState.facing}) translateY(${-deerState.bobY}px)`,
           }}
         >
-          {/* Bayangan Lembut di Bawah Kaki Rusa */}
           <ellipse
             cx="36"
             cy="64"
@@ -769,47 +754,36 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {/* Kaki Belakang (Jauh) */}
             <g transform={`rotate(${deerState.legAngle * 0.9}, 24, 41)`}>
               <path d="M24 41 L21 53 L20 63" strokeWidth="2.4" fill="none" opacity="0.72" />
             </g>
 
-            {/* Kaki Depan (Jauh) */}
             <g transform={`rotate(${-deerState.legAngle * 0.9}, 48, 41)`}>
               <path d="M48 41 L49 53 L50 63" strokeWidth="2.3" fill="none" opacity="0.72" />
             </g>
 
-            {/* Ekor */}
             <path d="M20 33 Q15 30 16 35 Z" strokeWidth="1" />
 
-            {/* Badan Rusa */}
             <path
               d="M20 35 C20 30, 29 30, 38 31 C45 31.5, 51 31, 52 36 C52 41, 46 43, 35 42.5 C25 42.5, 20 40, 20 35 Z"
               strokeWidth="1"
             />
 
-            {/* Kaki Belakang (Dekat) */}
             <g transform={`rotate(${-deerState.legAngle}, 26, 41)`}>
               <path d="M26 41 L24 53 L24 63" strokeWidth="2.6" fill="none" />
             </g>
 
-            {/* Kaki Depan (Dekat) */}
             <g transform={`rotate(${deerState.legAngle}, 46, 41)`}>
               <path d="M46 41 L46 53 L47 63" strokeWidth="2.5" fill="none" />
             </g>
 
-            {/* Leher, Kepala & Tanduk */}
             <g transform={`rotate(${deerState.headTilt}, 49, 34)`}>
-              {/* Leher */}
               <path d="M46 35 L54 20 L59 22 L51 37 Z" strokeWidth="1" />
-              {/* Kepala & Moncong */}
               <path
                 d="M53 20 C54 17, 59 17, 63 19 L68 21.5 C68.5 22.5, 67 24, 63 23.5 L57 23 Z"
                 strokeWidth="1"
               />
-              {/* Telinga */}
               <path d="M55 18 L52 13 L57 16 Z" strokeWidth="0.8" />
-              {/* Tanduk Rusa */}
               <path
                 d="M57 17 C57 12, 54 8, 52 5 M56 12 L60 9 M57 15 C60 11, 63 8, 64 5 M61 11 L65 11"
                 strokeWidth="1.5"
@@ -823,8 +797,22 @@ function ForestDeerScene({ isDark }: { isDark: boolean }) {
   );
 }
 
+// Fungsi pembantu penentu foto sampul berita jurnalistik
+function getArticleCover(art: RealArticle, index: number): string {
+  if (art.imageUrl && art.imageUrl.trim().length > 0) {
+    return art.imageUrl;
+  }
+  // Sampul editorial jurnalistik presisi tinggi & elegan (Unsplash curated)
+  const defaultCovers = [
+    "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=700&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=700&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1495020689067-958852a7765e?w=700&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1526470608268-f674ce90ebd4?w=700&auto=format&fit=crop&q=80",
+  ];
+  return defaultCovers[index % defaultCovers.length];
+}
+
 export default function Home() {
-  // Input Terpisah: Bisa Judul Saja, Isi Saja, atau Keduanya
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   
@@ -832,10 +820,8 @@ export default function Home() {
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   
-  // State Mode Malam (Hitam) vs Terang (Putih)
   const [isDark, setIsDark] = useState(true);
 
-  // State Interaktif Kartu Pipeline (Putar Balik & Posisi Geser)
   const [flippedCards, setFlippedCards] = useState<boolean[]>([
     false,
     false,
@@ -881,7 +867,6 @@ export default function Home() {
     ]);
   };
 
-  // Berita yang Sering Ditanyakan / Diverifikasi
   const trendingNews = [
     {
       title: "Jalan Kenegarawanan Gibran",
@@ -918,7 +903,6 @@ export default function Home() {
     setResult(null);
 
     try {
-      // Mengirimkan judul dan teks (kompatibel dengan backend lama maupun baru)
       const response = await fetch("http://localhost:8000/api/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -949,7 +933,6 @@ export default function Home() {
     setError(null);
   };
 
-  // Mengambil daftar rujukan portal (menyesuaikan format data dari backend)
   const portalLinks = result?.trusted_sources || result?.trusted_portals || [];
 
   return (
@@ -957,15 +940,11 @@ export default function Home() {
       isDark ? "bg-zinc-950 text-zinc-100" : "bg-[#fcfcfc] text-zinc-900"
     }`}>
 
-      {/* ========================================================= */}
-      {/* HEADER ELEGAN & MINIMALIS                                */}
-      {/* ========================================================= */}
+      {/* HEADER ELEGAN & MINIMALIS */}
       <nav className={`w-full border-b sticky top-0 z-50 backdrop-blur-md transition-colors duration-300 ${
         isDark ? "bg-zinc-950/85 border-zinc-800/80" : "bg-white/85 border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]"
       }`}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between">
-          
-          {/* Brand Lockup */}
           <div className="flex items-center gap-3.5">
             <div className={`w-9 h-9 rounded-md border flex items-center justify-center font-serif font-black text-sm tracking-tight transition-all ${
               isDark 
@@ -987,7 +966,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Controls: Mode Switcher */}
           <div className="flex items-center gap-3">
             <div className={`hidden sm:flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono border ${
               isDark ? "bg-zinc-900/60 border-zinc-800 text-zinc-400" : "bg-zinc-100 border-zinc-200 text-zinc-600"
@@ -1020,9 +998,7 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* ========================================================= */}
-      {/* HERO SECTION                                             */}
-      {/* ========================================================= */}
+      {/* HERO SECTION */}
       <header className="max-w-3xl mx-auto px-4 pt-14 pb-8 text-center space-y-4">
         <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest border ${
           isDark ? "bg-zinc-900 border-zinc-800 text-zinc-400" : "bg-zinc-100 border-zinc-300 text-zinc-700"
@@ -1044,9 +1020,7 @@ export default function Home() {
         </p>
       </header>
 
-      {/* ========================================================= */}
-      {/* SECTION 1: SERING DITANYAKAN (TRENDING VERIFICATION)     */}
-      {/* ========================================================= */}
+      {/* SECTION 1: SERING DITANYAKAN */}
       <section className="max-w-4xl mx-auto px-4 mb-6 w-full">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp className={`w-4 h-4 ${isDark ? "text-zinc-400" : "text-zinc-600"}`} />
@@ -1089,15 +1063,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* SECTION 2: AREA INPUT & ANALISIS                        */}
-      {/* ========================================================= */}
+      {/* SECTION 2: AREA INPUT & ANALISIS */}
       <section className="max-w-4xl mx-auto px-4 mb-16 w-full">
         <div className={`rounded-2xl border p-5 sm:p-7 md:p-8 transition-all ${
           isDark ? "bg-zinc-900/60 border-zinc-800 shadow-2xl" : "bg-white border-zinc-200 shadow-[0_4px_20px_rgba(0,0,0,0.05)]"
         }`}>
-          
-          {/* DUA INPUT FLEKSIBEL: BISA JUDUL SAJA, ISI SAJA, ATAU DUA-DUANYA */}
           <div className="space-y-4 mb-5">
             <div>
               <div className="flex justify-between items-center text-xs font-mono mb-1.5">
@@ -1144,7 +1114,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Quick Actions */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-2">
               <button
@@ -1189,7 +1158,6 @@ export default function Home() {
             )}
           </div>
 
-          {/* Submit Button */}
           <button
             onClick={handleVerify}
             disabled={loading || (!title.trim() && !text.trim())}
@@ -1212,7 +1180,6 @@ export default function Home() {
             )}
           </button>
 
-          {/* Error Notice */}
           {error && (
             <div className={`mt-5 p-4 rounded-xl border flex items-start gap-3 text-xs font-mono ${
               isDark ? "bg-zinc-900 border-zinc-700 text-zinc-300" : "bg-zinc-100 border-zinc-300 text-zinc-800"
@@ -1259,7 +1226,6 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Monochrome Confidence Bar */}
                 <div className={`w-full rounded-full h-2 p-0.5 border mb-4 ${
                   isDark ? "bg-zinc-950 border-zinc-800" : "bg-zinc-200 border-zinc-300"
                 }`}>
@@ -1271,50 +1237,102 @@ export default function Home() {
                   />
                 </div>
 
-                {/* Explanation */}
                 <p className={`text-xs sm:text-sm leading-relaxed ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
                   <strong className="text-current font-semibold">Analisis Semantik: </strong>
                   {result.explanation}
                 </p>
               </div>
 
-              {/* FITUR PEMBARUAN: ARTIKEL RESMI NYATA YANG DITEMUKAN DI INTERNET */}
+              {/* ============================================================ */}
+              {/* PEMBARUAN: ARTIKEL DENGAN GAMBAR SAMPUL & DESAIN MODERN    */}
+              {/* ============================================================ */}
               {result.real_articles && result.real_articles.length > 0 && (
                 <div className="space-y-3 pt-2">
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 opacity-70" />
-                    <h3 className="text-xs font-mono uppercase tracking-widest font-bold">
-                      Artikel Terkait yang Ditemukan di Portal Berita Resmi:
-                    </h3>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Globe className="w-4 h-4 opacity-70" />
+                      <h3 className="text-xs font-mono uppercase tracking-widest font-bold">
+                        Artikel Terkait yang Ditemukan di Portal Berita Resmi:
+                      </h3>
+                    </div>
+                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                      isDark ? "bg-zinc-900 border-zinc-800 text-zinc-400" : "bg-zinc-100 border-zinc-200 text-zinc-600"
+                    }`}>
+                      {result.real_articles.length} Sumber Ditemukan
+                    </span>
                   </div>
 
-                  <div className="space-y-2">
+                  {/* Grid 2 Kolom untuk Kartu Berita Bergambar */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {result.real_articles.map((art, idx) => (
                       <a
                         key={idx}
                         href={art.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`p-3.5 rounded-lg border flex items-center justify-between transition-all group ${
-                          isDark ? "bg-zinc-900/40 border-zinc-800 hover:border-zinc-500 hover:bg-zinc-900" : "bg-zinc-50 border-zinc-200 hover:border-zinc-400 hover:bg-white"
+                        className={`group rounded-xl border overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
+                          isDark 
+                            ? "bg-zinc-900/40 border-zinc-800 hover:border-zinc-500 hover:bg-zinc-900/90 shadow-[0_4px_20px_rgba(0,0,0,0.35)]" 
+                            : "bg-white border-zinc-200 hover:border-zinc-400 hover:shadow-md"
                         }`}
                       >
-                        <div className="space-y-1 pr-4">
-                          <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border ${
-                            isDark ? "border-zinc-700 text-zinc-400" : "border-zinc-300 text-zinc-600"
-                          }`}>
-                            {art.source}
-                          </span>
-                          <p className="text-xs sm:text-sm font-medium group-hover:underline mt-1">{art.title}</p>
+                        {/* Sampul / Gambar Berita */}
+                        <div className="relative w-full h-36 sm:h-40 overflow-hidden bg-zinc-900">
+                          <img
+                            src={getArticleCover(art, idx)}
+                            alt={art.title}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 filter grayscale-[25%] group-hover:grayscale-0"
+                            loading="lazy"
+                            onError={(e) => {
+                              // Cadangan gambar jika link bermasalah
+                              e.currentTarget.src = "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=700&auto=format&fit=crop&q=80";
+                            }}
+                          />
+                          
+                          {/* Overlay Gradien Lembut */}
+                          <div className={`absolute inset-0 bg-gradient-to-t ${
+                            isDark 
+                              ? "from-zinc-950 via-zinc-950/40 to-transparent" 
+                              : "from-black/60 via-transparent to-transparent"
+                          }`} />
+
+                          {/* Lencana Nama Media di Atas Gambar */}
+                          <div className="absolute top-3 left-3">
+                            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md backdrop-blur-md border ${
+                              isDark
+                                ? "bg-zinc-950/85 border-zinc-700/80 text-zinc-200"
+                                : "bg-white/95 border-zinc-200 text-zinc-900 shadow-sm"
+                            }`}>
+                              {art.source}
+                            </span>
+                          </div>
                         </div>
-                        <ExternalLink className="w-4 h-4 shrink-0 opacity-40 group-hover:opacity-100 transition" />
+
+                        {/* Konten Judul & Tautan */}
+                        <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
+                          <h4 className={`text-xs sm:text-sm font-semibold leading-snug line-clamp-2 group-hover:underline ${
+                            isDark ? "text-zinc-100" : "text-zinc-900"
+                          }`}>
+                            {art.title}
+                          </h4>
+
+                          <div className={`pt-2.5 border-t border-dashed flex items-center justify-between text-[11px] font-mono ${
+                            isDark ? "border-zinc-800 text-zinc-400" : "border-zinc-200 text-zinc-600"
+                          }`}>
+                            <span>Baca Liputan Asli</span>
+                            <span className="flex items-center gap-1 font-semibold group-hover:translate-x-1 transition-transform">
+                              Buka
+                              <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                            </span>
+                          </div>
+                        </div>
                       </a>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Tautan Media Terpercaya (Cadangan Pencarian ke CNN, Kompas, Tempo) */}
+              {/* Tautan Media Terpercaya Cadangan */}
               {portalLinks.length > 0 && (
                 <div className="space-y-3 pt-2">
                   <div className="flex items-center gap-2">
@@ -1374,9 +1392,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* SECTION 3: EDUKASI "BENARAN NIH?"                        */}
-      {/* ========================================================= */}
+      {/* SECTION 3: EDUKASI "BENARAN NIH?" */}
       <section className={`w-full border-t py-14 transition-colors ${
         isDark ? "bg-zinc-900/30 border-zinc-800" : "bg-zinc-100/70 border-zinc-200"
       }`}>
@@ -1435,9 +1451,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* SECTION 4: CARA KERJA MODEL & SISTEM (INTERAKTIF 3D)      */}
-      {/* ========================================================= */}
+      {/* SECTION 4: CARA KERJA MODEL & SISTEM (INTERAKTIF 3D) */}
       <section className="max-w-4xl mx-auto px-4 py-14 space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-3">
@@ -1452,7 +1466,6 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Kontrol Interaktif Kartu */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
@@ -1483,7 +1496,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Grid 4 Kartu 3D + Garis Penghubung Pipeline */}
         <div className="relative pt-2">
           <div
             className={`hidden md:block absolute top-1/2 left-8 right-8 border-t border-dashed pointer-events-none ${
@@ -1507,9 +1519,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* FOOTER INSTITUSIONAL INTERAKTIF + RUSA HUTAN              */}
-      {/* ========================================================= */}
+      {/* FOOTER INSTITUSIONAL INTERAKTIF + RUSA HUTAN */}
       <footer
         className={`w-full border-t transition-colors ${
           isDark
@@ -1517,11 +1527,9 @@ export default function Home() {
             : "bg-white border-zinc-200 text-zinc-600"
         }`}
       >
-        {/* Banner Animasi Rusa Berjalan di Hutan (Bisa Digerakkan Kursor) */}
         <ForestDeerScene isDark={isDark} />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8 text-xs">
-          {/* SATU BARIS MENYAMPING: 4 KOLOM SEJAJAR RAPI */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.05fr_1.3fr_1fr_1fr] gap-4 items-stretch">
             {/* 1. CekFakta AI */}
             <div
@@ -1589,7 +1597,6 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Tautan Media Sosial: Instagram, LinkedIn, Gmail */}
               <div className="pt-1 flex flex-wrap items-center gap-1.5">
                 <a
                   href="https://instagram.com"
@@ -1717,7 +1724,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Baris Hak Cipta Statis (Bebas Error new Date()) */}
           <div className="pt-8 border-t border-inherit text-center text-[10px] font-mono tracking-widest uppercase opacity-60">
             © 2026 IKYY CLAUSIUS • ALL RIGHTS RESERVED
           </div>
