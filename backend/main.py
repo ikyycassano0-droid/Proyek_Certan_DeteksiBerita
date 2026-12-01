@@ -3,6 +3,7 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -16,7 +17,7 @@ app = FastAPI(
     description="Sistem Deteksi Misinformasi & Verifikasi Konsensus Media Pers Nasional"
 )
 
-# Konfigurasi CORS agar Next.js (port 3000) bisa terhubung tanpa hambatan
+# Konfigurasi CORS agar Next.js (lokal maupun Vercel) bisa terhubung tanpa hambatan
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -25,16 +26,33 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 1. Pemuatan Model IndoBERT Hasil Pelatihan Sendiri
+# 1. Pemuatan Model IndoBERT (Otomatis Lokal atau Cloud Hugging Face)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "model_hoaks_indobert")
+LOCAL_MODEL_PATH = os.path.join(BASE_DIR, "model_hoaks_indobert")
+HF_MODEL_ID = "IkyyyClausius/model-hoaks-indobert"
+HF_SUBFOLDER = "model_hoaks_indobert"
 
 print("⏳ Sedang memuat model IndoBERT ke memori server...")
-if not os.path.exists(MODEL_PATH):
-    raise RuntimeError(f"Folder model '{MODEL_PATH}' tidak ditemukan! Pastikan model_hoaks_indobert ada di dalam folder backend.")
+if os.path.exists(LOCAL_MODEL_PATH) and os.path.exists(os.path.join(LOCAL_MODEL_PATH, "model.safetensors")):
+    print("📂 Memuat model dari folder lokal...")
+    tokenizer = AutoTokenizer.from_pretrained(LOCAL_MODEL_PATH, local_files_only=True)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        LOCAL_MODEL_PATH,
+        local_files_only=True,
+        low_cpu_mem_usage=True
+    )
+else:
+    print(f"☁️ Memuat model dari Hugging Face Hub ({HF_MODEL_ID})...")
+    tokenizer = AutoTokenizer.from_pretrained(HF_MODEL_ID, subfolder=HF_SUBFOLDER)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        HF_MODEL_ID,
+        subfolder=HF_SUBFOLDER,
+        low_cpu_mem_usage=True
+    )
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, local_files_only=True)
-model = AutoModelForSequenceClassification.from_pretrained(MODEL_PATH, local_files_only=True)
+# Kompresi dinamis 8-bit khusus CPU agar sangat hemat RAM (<300MB) dan cepat di server gratis
+model = torch.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
+
 detektor = pipeline("text-classification", model=model, tokenizer=tokenizer)
 print("✅ Server AI IndoBERT Siap & Beroperasi!")
 
@@ -43,11 +61,15 @@ class BeritaRequest(BaseModel):
     title: str = ""
     text: str = ""
 
+# Endpoint Cek Status Server (Agar mudah dicek di browser)
+@app.get("/")
+def home():
+    return {"status": "online", "message": "Server AI IndoBERT Deteksi Berita Aktif!"}
+
 # ==============================================================================
 # FUNGSI PREPROCESSING & FITUR LINGUISTIK
 # ==============================================================================
 def bersihkan_teks(teks: str) -> str:
-    # Membersihkan derau copas web portal dan tautan
     teks = re.sub(r'baca artikel.*?selengkapnya di sini.*', '', teks, flags=re.IGNORECASE)
     teks = re.sub(r'download apps.*', '', teks, flags=re.IGNORECASE)
     teks = re.sub(r'http\S+|www\S+|https\S+', '', teks, flags=re.MULTILINE)
@@ -57,9 +79,7 @@ def bersihkan_teks(teks: str) -> str:
     return re.sub(r'\s+', ' ', teks).strip().lower()
 
 def ekstrak_kata_kunci(judul: str, isi: str) -> str:
-    # Prioritaskan judul untuk pencarian karena judul adalah ringkasan topik paling akurat
     sumber_query = judul if judul.strip() else isi
-    # Hapus tanda baca dan tag khusus
     teks_bersih = re.sub(r'\[(hoaks|hoax|disinformasi|klarifikasi|salah|fakta)\]', '', sumber_query, flags=re.IGNORECASE)
     teks_bersih = re.sub(r'[\'\"\[\]\(\)\:\-\–]', ' ', teks_bersih)
     
@@ -70,7 +90,6 @@ def ekstrak_kata_kunci(judul: str, isi: str) -> str:
     kata_kata = re.findall(r'\b[a-zA-Z]{3,}\b', teks_bersih.lower())
     kata_penting = [k for k in kata_kata if k not in stop_words]
     
-    # Ambil 4-5 kata kunci paling substantif
     return " ".join(kata_penting[:5]) if kata_penting else teks_bersih[:30]
 
 # ==============================================================================
@@ -125,12 +144,11 @@ def predict_hoax(request: BeritaRequest):
     topik = ekstrak_kata_kunci(judul, isi)
     artikel_media = verifikasi_media_luar(topik)
 
-    # 3. Analisis Tag Cek Fakta (HANYA MENDETEKSI TAG RESMI CEK FAKTA, BUKAN KATA 'BANTAH')
+    # 3. Analisis Tag Cek Fakta
     ada_bantahan_cekfakta = False
     media_pembantah = ""
     for art in artikel_media:
         judul_rendah = art['title'].lower()
-        # Tag resmi rubrik Cek Fakta (MAFINDO, Kompas Cek Fakta, Detik CekFakta, Liputan6 Cek Fakta)
         if re.search(r'(\[hoaks\]|\[hoax\]|\[salah\]|\[disinformasi\]|\bcek fakta\b|\bfakta atau hoaks\b|\bturnbackhoax\b)', judul_rendah):
             ada_bantahan_cekfakta = True
             media_pembantah = art['source']
@@ -149,7 +167,6 @@ def predict_hoax(request: BeritaRequest):
     # 5. ATURAN PENGAMBILAN KEPUTUSAN YANG ADIL & AKURAT
     is_hoax = False
     
-    # KONDISI A: Terkonfirmasi Hoaks (Ada tag resmi [HOAKS] dari pemeriksa fakta atau ada pola penipuan)
     if ada_tag_hoaks_langsung or ada_bantahan_cekfakta or pola_hoaks_ekstrem:
         is_hoax = True
         confidence = 98.75
@@ -158,14 +175,12 @@ def predict_hoax(request: BeritaRequest):
         else:
             explanation = "Teks memuat pola ajakan penipuan, umpan finansial, atau narasi disinformasi yang serupa dengan arsip TurnBackHoax."
 
-    # KONDISI B: Terkonfirmasi Fakta Resmi (Diliput oleh jaringan pers nasional dan BUKAN rubrik hoaks)
     elif len(artikel_media) >= 1:
         is_hoax = False
         confidence = 97.40
         media_names = ", ".join([b['source'] for b in artikel_media[:3]])
         explanation = f"Informasi ini terkonfirmasi FAKTA dan merupakan peristiwa nyata yang diberitakan secara resmi oleh jaringan media pers ({media_names})."
 
-    # KONDISI C: Berita Baru / Belum Diliput Media Luar (Gunakan Keputusan Model IndoBERT Murni)
     else:
         is_hoax = (raw_pred['label'] == "LABEL_1")
         confidence = round(raw_pred['score'] * 100, 2)
@@ -175,7 +190,6 @@ def predict_hoax(request: BeritaRequest):
             "Struktur kalimat selaras dengan kaidah pemberitaan faktual media pers resmi."
         )
 
-    # Tautan Penelusuran Cadangan ke CNN, Kompas, dan Tempo
     encoded_query = urllib.parse.quote_plus(topik)
     trusted_portals = [
         {
