@@ -902,25 +902,37 @@ export default function Home() {
     setError(null);
     setResult(null);
 
+    const payload = JSON.stringify({
+      title: title.trim(),
+      text: text.trim() ? text.trim() : title.trim(),
+    });
+
     try {
-      const response = await fetch("http://localhost:8000/api/predict", {
+      // Gunakan endpoint internal Next.js (/api/predict) yang selalu aktif di Vercel maupun lokal
+      let response = await fetch("/api/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          title: title.trim(), 
-          text: text.trim() ? text.trim() : title.trim() 
-        }),
+        body: payload,
       });
 
+      // Fallback otomatis ke localhost:8000 jika sedang diuji di laptop tanpa route internal
+      if (!response.ok && typeof window !== "undefined" && window.location.hostname === "localhost") {
+        response = await fetch("http://localhost:8000/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+        });
+      }
+
       if (!response.ok) {
-        const errData = await response.json();
+        const errData = await response.json().catch(() => ({}));
         throw new Error(errData.detail || "Gagal memproses data pada server AI.");
       }
 
       const data = await response.json();
       setResult(data);
     } catch (err: any) {
-      setError(err.message || "Gagal terhubung ke backend Python (pastikan server FastAPI port 8000 aktif).");
+      setError(err.message || "Gagal terhubung ke server AI verifikasi berita.");
     } finally {
       setLoading(false);
     }
@@ -1421,10 +1433,10 @@ export default function Home() {
               <ul className={`text-xs space-y-2.5 leading-relaxed list-disc list-inside ${
                 isDark ? "text-zinc-400" : "text-zinc-600"
               }`}>
-                <li><strong>Unsur Desakan Kuat:</strong> Sering memuat kata <em>"Sebarkan sebelum dihapus!"</em> atau <em>"Cairkan hari ini juga!"</em>.</li>
+                <li><strong>Unsur Desakan Kuat:</strong> Sering memuat kata <em>&quot;Sebarkan sebelum dihapus!&quot;</em> atau <em>&quot;Cairkan hari ini juga!&quot;</em>.</li>
                 <li><strong>Tautan Anonim:</strong> Mengarahkan pembaca ke kanal Telegram tidak terverifikasi atau berkas APK tidak dikenal.</li>
                 <li><strong>Klaim Bombastis:</strong> Menjanjikan obat ajaib atau bantuan finansial instan tanpa keputusan kementerian resmi.</li>
-                <li><strong>Narasumber Fiktif:</strong> Mengutip pernyataan samar seperti <em>"pesan dari dokter spesialis"</em> tanpa identitas yang jelas.</li>
+                <li><strong>Narasumber Fiktif:</strong> Mengutip pernyataan samar seperti <em>&quot;pesan dari dokter spesialis&quot;</em> tanpa identitas yang jelas.</li>
               </ul>
             </div>
 
